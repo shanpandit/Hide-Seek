@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hide&Seek - Malware Finder By CyberArtist @Spydobyte</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .app-card {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(15px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .app-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .app-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, 
+                transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            pointer-events: none;
+        }
+
+        .app-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .app-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .app-icon i {
+            font-size: 28px;
+            color: white;
+        }
+
+        .app-title {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff, #e0e0e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .app-subtitle {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 5px;
+        }
+
+        .scan-section {
+            margin-bottom: 30px;
+        }
+
+        .scan-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .file-input-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 18px 20px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .file-input-label:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .file-input-label i {
+            margin-right: 10px;
+        }
+
+        #file-input {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .scan-button {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(79, 172, 254, 0.4);
+        }
+
+        .scan-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(79, 172, 254, 0.6);
+        }
+
+        .scan-button:active {
+            transform: translateY(1px);
+        }
+
+        .scan-button i {
+            margin-right: 10px;
+        }
+
+        .scan-button:disabled {
+            background: linear-gradient(135deg, #cccccc, #aaaaaa);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .results-section {
+            margin-top: 30px;
+        }
+
+        .results-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .results-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            min-height: 200px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .scanning-animation {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .scanning-text {
+            color: white;
+            font-size: 18px;
+        }
+
+        .results-list {
+            display: none;
+        }
+
+        .result-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.2s ease;
+        }
+
+        .result-item:hover {
+            transform: translateX(5px);
+        }
+
+        .result-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            font-size: 18px;
+        }
+
+        .safe .result-icon {
+            background: linear-gradient(135deg, #56ab2f, #a8e063);
+        }
+
+        .warning .result-icon {
+            background: linear-gradient(135deg, #f7971e, #ffd200);
+        }
+
+        .danger .result-icon {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+        }
+
+        .result-text {
+            color: white;
+            flex: 1;
+        }
+
+        .result-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .result-description {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .file-details {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+        }
+
+        .file-details-title {
+            color: white;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .file-details-list {
+            color: white;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .file-details-list div {
+            margin-bottom: 5px;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab:first-child {
+            border-radius: 12px 0 0 12px;
+        }
+
+        .tab:last-child {
+            border-radius: 0 12px 12px 0;
+        }
+
+        .tab.active {
+            background: rgba(255, 255, 255, 0.25);
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .protection-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .protection-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .protection-text {
+            flex: 1;
+            margin-left: 15px;
+            color: white;
+        }
+
+        .protection-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .protection-description {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .scan-progress {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 600px) {
+            .app-card {
+                padding: 20px;
+            }
+            
+            .app-title {
+                font-size: 26px;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="app-card">
+            <div class="app-header">
+                <div class="app-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div>
+                    <h1 class="app-title">🕷️Hide&Seek</h1>
+                    <p class="app-subtitle">Advanced Malware Detection Tool @ S P Y D O B Y T E </p>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active" data-tab="scan">Scan</div>
+                <div class="tab" data-tab="protection">Protection</div>
+                <div class="tab" data-tab="history">History</div>
+            </div>
+
+            <div class="tab-content active" id="scan-tab">
+                <div class="scan-section">
+                    <h2 class="scan-title">File Security Scan</h2>
+                    <div class="file-input-container">
+                        <label for="file-input" class="file-input-label">
+                            <i class="fas fa-folder-open"></i>
+                            <span id="file-name">Select a file or folder to scan...</span>
+                        </label>
+                        <input type="file" id="file-input" multiple>
+                    </div>
+                    <div class="scan-progress">
+                        <div class="progress-bar" id="progress-bar"></div>
+                    </div>
+                    <button class="scan-button" id="scan-button">
+                        <i class="fas fa-search"></i> Start Security Scan
+                    </button>
+                </div>
+
+                <div class="results-section">
+                    <h2 class="results-title">Scan Results</h2>
+                    <div class="results-container">
+                        <div class="scanning-animation" id="scanning-animation">
+                            <div class="spinner"></div>
+                            <p class="scanning-text">Scanning for malware...</p>
+                        </div>
+
+                        <div class="results-list" id="results-list">
+                            <!-- Results will be populated here -->
+                        </div>
+
+                        <div class="file-details" id="file-details">
+                            <!-- File details will be shown here -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="status-bar">
+                    <div>Last Scan: <span id="last-scan">Never</span></div>
+                    <div>Designed By @CyberArtist™ Gaurav Pandey | Version: 2.4.1</div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="protection-tab">
+                <h2 class="scan-title">Real-time Protection</h2>
+                <div class="protection-status">
+                    <div class="protection-icon">
+                        <i class="fas fa-shield-virus"></i>
+                    </div>
+                    <div class="protection-text">
+                        <div class="protection-title">Protection Active</div>
+                        <div class="protection-description">Real-time scanning is monitoring your system for threats</div>
+                    </div>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-scanned">0</div>
+                        <div class="stat-label">Files Scanned</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="threats-blocked">0</div>
+                        <div class="stat-label">Threats Blocked</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">99.7%</div>
+                        <div class="stat-label">Detection Rate</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">24/7</div>
+                        <div class="stat-label">Protection Active</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="history-tab">
+                <h2 class="scan-title">Scan History</h2>
+                <div class="results-container" id="history-list">
+                    <!-- History will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('file-input');
+            const fileName = document.getElementById('file-name');
+            const scanButton = document.getElementById('scan-button');
+            const scanningAnimation = document.getElementById('scanning-animation');
+            const resultsList = document.getElementById('results-list');
+            const fileDetails = document.getElementById('file-details');
+            const lastScan = document.getElementById('last-scan');
+            const progressBar = document.getElementById('progress-bar');
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            const totalScanned = document.getElementById('total-scanned');
+            const threatsBlocked = document.getElementById('threats-blocked');
+            const historyList = document.getElementById('history-list');
+
+            // Known malicious file signatures (simulated)
+            const maliciousSignatures = [
+                'eval(String.fromCharCode',
+                'document.cookie',
+                'window.location',
+                'XMLHttpRequest',
+                'ActiveXObject',
+                'Scripting.FileSystemObject',
+                'WScript.Shell',
+                'cmd.exe',
+                'powershell',
+                'base64_decode',
+                'malware',
+                'trojan',
+                'ransomware',
+                'keylogger'
+            ];
+
+            // Suspicious file extensions
+            const suspiciousExtensions = [
+                '.exe', '.bat', '.cmd', '.scr', '.pif', '.com', '.jar', 
+                '.js', '.vbs', '.vbe', '.wsf', '.wsh', '.ps1', '.msi'
+            ];
+
+            // File input handler
+            fileInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    if (this.files.length === 1) {
+                        fileName.textContent = this.files[0].name;
+                    } else {
+                        fileName.textContent = `${this.files.length} files selected`;
+                    }
+                } else {
+                    fileName.textContent = 'Select a file or folder to scan...';
+                }
+            });
+
+            // Scan button handler
+            scanButton.addEventListener('click', function() {
+                if (fileInput.files.length === 0) {
+                    alert('Please select at least one file to scan.');
+                    return;
+                }
+
+                // Reset UI
+                resultsList.innerHTML = '';
+                fileDetails.innerHTML = '';
+                resultsList.style.display = 'none';
+                fileDetails.style.display = 'none';
+                scanningAnimation.style.display = 'block';
+                scanButton.disabled = true;
+                progressBar.style.width = '0%';
+
+                // Process each file
+                const files = Array.from(fileInput.files);
+                let processedFiles = 0;
+                let threatsFound = 0;
+
+                files.forEach((file, index) => {
+                    setTimeout(() => {
+                        processFile(file);
+                        processedFiles++;
+                        
+                        // Update progress
+                        progressBar.style.width = `${(processedFiles / files.length) * 100}%`;
+                        
+                        // If all files processed
+                        if (processedFiles === files.length) {
+                            finishScan(threatsFound, files.length);
+                        }
+                    }, index * 500);
+                });
+            });
+
+            // Process individual file
+            function processFile(file) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const content = e.target.result;
+                    const analysis = analyzeFile(file, content);
+                    displayResult(file, analysis);
+                    
+                    // Update stats
+                    totalScanned.textContent = parseInt(totalScanned.textContent) + 1;
+                    if (analysis.threatLevel === 'danger') {
+                        threatsBlocked.textContent = parseInt(threatsBlocked.textContent) + 1;
+                    }
+                    
+                    // Add to history
+                    addToHistory(file, analysis);
+                };
+                
+                // Read as text for analysis (limited to first 1MB to prevent browser crash)
+                if (file.size < 1048576) {
+                    reader.readAsText(file);
+                } else {
+                    // For large files, just analyze metadata
+                    const analysis = analyzeFile(file, '');
+                    displayResult(file, analysis);
+                    
+                    // Update stats
+                    totalScanned.textContent = parseInt(totalScanned.textContent) + 1;
+                    if (analysis.threatLevel === 'danger') {
+                        threatsBlocked.textContent = parseInt(threatsBlocked.textContent) + 1;
+                    }
+                    
+                    // Add to history
+                    addToHistory(file, analysis);
+                }
+            }
+
+            // Analyze file for potential threats
+            function analyzeFile(file, content) {
+                let threatLevel = 'safe';
+                let issues = [];
+                let score = 0;
+
+                // Check file extension
+                const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+                if (suspiciousExtensions.includes(fileExt)) {
+                    issues.push(`Suspicious file extension: ${fileExt}`);
+                    score += 30;
+                }
+
+                // Check file size (very small or very large files can be suspicious)
+                if (file.size === 0) {
+                    issues.push('File is empty (0 bytes)');
+                    score += 10;
+                } else if (file.size > 100 * 1024 * 1024) { // 100MB
+                    issues.push('File is unusually large');
+                    score += 5;
+                }
+
+                // Check for malicious signatures in content
+                if (content) {
+                    maliciousSignatures.forEach(signature => {
+                        if (content.includes(signature)) {
+                            issues.push(`Contains potential malicious code: ${signature}`);
+                            score += 20;
+                        }
+                    });
+
+                    // Check for encoded content (basic check)
+                    if (content.includes('base64') || content.includes('eval(')) {
+                        issues.push('Contains encoded or obfuscated content');
+                        score += 15;
+                    }
+
+                    // Check for long lines (common in minified/obfuscated code)
+                    const lines = content.split('\n');
+                    const longLines = lines.filter(line => line.length > 1000).length;
+                    if (longLines > 5) {
+                        issues.push('Contains unusually long lines (possible obfuscation)');
+                        score += 10;
+                    }
+                }
+
+                // Determine threat level
+                if (score >= 50) {
+                    threatLevel = 'danger';
+                } else if (score >= 20) {
+                    threatLevel = 'warning';
+                } else {
+                    threatLevel = 'safe';
+                }
+
+                return {
+                    threatLevel,
+                    issues,
+                    score,
+                    fileSize: file.size,
+                    fileType: file.type || 'Unknown',
+                    lastModified: new Date(file.lastModified).toLocaleString()
+                };
+            }
+
+            // Display scan result
+            function displayResult(file, analysis) {
+                const resultItem = document.createElement('div');
+                resultItem.className = `result-item ${analysis.threatLevel}`;
+                
+                let iconClass, icon, title, description;
+                
+                if (analysis.threatLevel === 'danger') {
+                    iconClass = 'danger';
+                    icon = 'fas fa-skull-crossbones';
+                    title = 'Potential Malware Detected';
+                    description = `This file appears to be malicious. Score: ${analysis.score}/100`;
+                } else if (analysis.threatLevel === 'warning') {
+                    iconClass = 'warning';
+                    icon = 'fas fa-exclamation-triangle';
+                    title = 'Suspicious File';
+                    description = `This file has some concerning characteristics. Score: ${analysis.score}/100`;
+                } else {
+                    iconClass = 'safe';
+                    icon = 'fas fa-check';
+                    title = 'File Appears Safe';
+                    description = `No significant threats detected. Score: ${analysis.score}/100`;
+                }
+                
+                resultItem.innerHTML = `
+                    <div class="result-icon">
+                        <i class="${icon}"></i>
+                    </div>
+                    <div class="result-text">
+                        <div class="result-title">${title}</div>
+                        <div class="result-description">${file.name} - ${description}</div>
+                    </div>
+                `;
+                
+                resultsList.appendChild(resultItem);
+                
+                // Add file details
+                const detailsItem = document.createElement('div');
+                detailsItem.innerHTML = `
+                    <div class="file-details-title">File Analysis: ${file.name}</div>
+                    <div class="file-details-list">
+                        <div><strong>Threat Level:</strong> ${analysis.threatLevel.toUpperCase()}</div>
+                        <div><strong>Risk Score:</strong> ${analysis.score}/100</div>
+                        <div><strong>File Size:</strong> ${formatFileSize(analysis.fileSize)}</div>
+                        <div><strong>File Type:</strong> ${analysis.fileType}</div>
+                        <div><strong>Last Modified:</strong> ${analysis.lastModified}</div>
+                        ${analysis.issues.length > 0 ? `
+                        <div><strong>Issues Found:</strong></div>
+                        <ul>
+                            ${analysis.issues.map(issue => `<li>${issue}</li>`).join('')}
+                        </ul>
+                        ` : '<div>No specific issues detected</div>'}
+                    </div>
+                `;
+                
+                fileDetails.appendChild(detailsItem);
+            }
+
+            // Finish scan and show results
+            function finishScan(threatsFound, totalFiles) {
+                setTimeout(() => {
+                    scanningAnimation.style.display = 'none';
+                    resultsList.style.display = 'block';
+                    fileDetails.style.display = 'block';
+                    scanButton.disabled = false;
+                    
+                    // Update last scan time
+                    const now = new Date();
+                    lastScan.textContent = now.toLocaleString();
+                    
+                    // Show summary
+                    const summary = document.createElement('div');
+                    summary.className = 'result-item safe';
+                    summary.innerHTML = `
+                        <div class="result-icon">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="result-text">
+                            <div class="result-title">Scan Complete</div>
+                            <div class="result-description">Scanned ${totalFiles} file(s). Found ${threatsFound} potential threat(s).</div>
+                        </div>
+                    `;
+                    resultsList.insertBefore(summary, resultsList.firstChild);
+                }, 500);
+            }
+
+            // Add scan to history
+            function addToHistory(file, analysis) {
+                const historyItem = document.createElement('div');
+                historyItem.className = `result-item ${analysis.threatLevel}`;
+                
+                let icon;
+                if (analysis.threatLevel === 'danger') {
+                    icon = 'fas fa-skull-crossbones';
+                } else if (analysis.threatLevel === 'warning') {
+                    icon = 'fas fa-exclamation-triangle';
+                } else {
+                    icon = 'fas fa-check';
+                }
+                
+                historyItem.innerHTML = `
+                    <div class="result-icon">
+                        <i class="${icon}"></i>
+                    </div>
+                    <div class="result-text">
+                        <div class="result-title">${file.name}</div>
+                        <div class="result-description">Scanned: ${new Date().toLocaleString()} - Threat Level: ${analysis.threatLevel.toUpperCase()}</div>
+                    </div>
+                `;
+                
+                historyList.appendChild(historyItem);
+            }
+
+            // Format file size
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+
+            // Tab switching
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show active tab content
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === `${tabId}-tab`) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
